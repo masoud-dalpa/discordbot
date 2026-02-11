@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Truth Circle - Multiplayer Game</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #e63946;
+        --primary-dark: #c4303d;
+        --card-red: #e63946;
+        --card-border: #ffffff;
+        --bg: #0b0d17;
+        --bg-light: #151923;
+        --text: #ffffff;
+        --text-dim: #9ca3af;
+        --accent: #60a5fa;
+        --accent-dim: #3b82f6;
+        --shadow: rgba(230, 57, 70, 0.3);
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at 30% 40%,
+          rgba(230, 57, 70, 0.03) 0%,
+          transparent 50%
+        );
+        z-index: 0;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        50% {
+          transform: translate(30px, 30px) rotate(5deg);
+        }
+      }
+
+      .container {
+        max-width: 800px;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+      }
+
+      .game-header {
+        text-align: center;
+        margin-bottom: 40px;
+        animation: slideDown 0.6s ease-out;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        font-size: 4.5rem;
+        font-weight: 700;
+        font-family: "Righteous", cursive;
+        color: #ffffff;
+        margin-bottom: 10px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-dim);
+        font-weight: 400;
+      }
+
+      .game-screen {
+        background: rgba(26, 30, 63, 0.6);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        padding: 50px;
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(255, 255, 255, 0.1);
+        animation: fadeIn 0.8s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .input-group {
+        margin-bottom: 30px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      input[type="number"],
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 18px 24px;
+        font-size: 1.1rem;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        background: var(--bg-light);
+        color: var(--text);
+        font-family: "Poppins", sans-serif;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+      }
+
+      button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 18px 48px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
+        position: relative;
+        overflow: hidden;
+      }
+
+      button.secondary {
+        background: var(--bg-light);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      button.secondary:hover {
+        background: var(--bg-light);
+        border-color: var(--accent);
+      }
+
+      button::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.6s,
+          height 0.6s;
+      }
+
+      button:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(230, 57, 70, 0.3);
+      }
+
+      button.secondary:hover {
+        box-shadow: 0 6px 16px rgba(96, 165, 250, 0.2);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button span {
+        position: relative;
+        z-index: 1;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .player-list {
+        margin-top: 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .player-chip {
+        background: var(--bg-light);
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+      }
+
+      @keyframes popIn {
+        0% {
+          transform: scale(0);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .cards-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        position: relative;
+        perspective: 1000px;
+      }
+
+      .card {
+        width: 280px;
+        height: 380px;
+        background: var(--card-red);
+        border: 6px solid var(--card-border);
+        border-radius: 20px;
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 30px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        transform-style: preserve-3d;
+      }
+
+      .card textarea {
+        outline: none;
+      }
+
+      .card textarea:focus {
+        outline: 2px solid rgba(255, 255, 255, 0.5);
+        outline-offset: 4px;
+      }
+
+      .card textarea::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .card:hover {
+        transform: translateY(-20px) rotateZ(5deg);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      }
+
+      .card.question-card:hover {
+        transform: none;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      .card.stacked {
+        cursor: default;
+      }
+
+      .card-content {
+        text-align: center;
+        font-size: 1.4rem;
+        font-weight: 600;
+        line-height: 1.6;
+        color: white;
+      }
+
+      .card-back {
+        background: linear-gradient(135deg, var(--card-red) 0%, #b8232e 100%);
+      }
+
+      .card-pattern {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0.1;
+        background-image: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 10px,
+          rgba(255, 255, 255, 0.1) 10px,
+          rgba(255, 255, 255, 0.1) 20px
+        );
+      }
+
+      .shuffling-text {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-dim);
+        margin: 40px 0;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(1.05);
+        }
+      }
+
+      .selected-player {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text);
+        margin: 30px 0;
+        padding: 25px;
+        background: var(--bg-light);
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .question-display {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 30px;
+        border-radius: 20px;
+        margin: 30px 0;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .question-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 20px;
+        line-height: 1.6;
+      }
+
+      .guess-section {
+        margin-top: 20px;
+      }
+
+      .player-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 15px;
+      }
+
+      .player-button {
+        background: var(--bg-light);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        padding: 12px 24px;
+        font-size: 1rem;
+        border-radius: 12px;
+        color: var(--text);
+      }
+
+      .player-button:hover {
+        background: var(--bg-light);
+        border-color: var(--accent);
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+      }
+
+      .player-button.selected {
+        background: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.3);
+      }
+
+      .player-button.selected:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.3);
+      }
+
+      .answer-block {
+        position: relative;
+      }
+
+      .answer-block textarea {
+        width: 100%;
+        padding-bottom: 50px;
+      }
+
+      .skip-btn {
+        position: absolute;
+        bottom: 10px;
+        right: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        padding: 6px 16px !important;
+        font-size: 0.85rem !important;
+        border-radius: 8px !important;
+        color: var(--text-dim) !important;
+        cursor: pointer;
+        box-shadow: none !important;
+        transition: all 0.2s ease;
+      }
+
+      .skip-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.3) !important;
+        color: var(--text) !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+
+      .skip-btn::before {
+        display: none !important;
+      }
+
+      .result-message {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        padding: 25px;
+        border-radius: 16px;
+        margin: 25px 0;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .result-message.correct {
+        background: rgba(96, 165, 250, 0.1);
+        border: 2px solid var(--accent);
+        color: var(--accent);
+      }
+
+      .result-message.incorrect {
+        background: rgba(230, 57, 70, 0.1);
+        border: 2px solid var(--primary);
+        color: var(--primary);
+      }
+
+      .progress-indicator {
+        text-align: center;
+        font-size: 1.1rem;
+        color: var(--text-dim);
+        margin-bottom: 20px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.5rem;
+        }
+        .game-screen {
+          padding: 30px 20px;
+        }
+        .card {
+          width: 240px;
+          height: 320px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="game-header">
+        <h1>Reveal</h1>
+        <p class="subtitle">Questions. Answers. Guesses.</p>
+      </div>
+
+      <!-- Screen 1: Number of Players -->
+      <div id="screen-players" class="game-screen">
+        <div class="input-group">
+          <label for="playerCount">How many players?</label>
+          <input
+            type="number"
+            id="playerCount"
+            min="2"
+            max="10"
+            placeholder="Enter 2-10 players"
+          />
+        </div>
+        <div class="text-center">
+          <button onclick="setPlayerCount()">
+            <span>Continue →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 2: Player Names -->
+      <div id="screen-names" class="game-screen hidden">
+        <div class="progress-indicator">
+          Player <span id="currentPlayerNum">1</span> of
+          <span id="totalPlayers">0</span>
+        </div>
+        <div class="input-group">
+          <label for="playerName">Enter your name</label>
+          <input type="text" id="playerName" placeholder="Your name" />
+        </div>
+        <div class="text-center">
+          <button onclick="addPlayer()">
+            <span>Next →</span>
+          </button>
+        </div>
+        <div class="player-list" id="playerList"></div>
+      </div>
+
+      <!-- Screen 3: Question Input -->
+      <div id="screen-questions" class="game-screen hidden">
+        <div class="progress-indicator">
+          <span id="currentQuestionPlayer"></span> - Question
+          <span id="currentQuestionNum">1</span> of
+          <span id="totalQuestions">0</span>
+        </div>
+        <p
+          class="text-center"
+          style="font-size: 1.2rem; margin-bottom: 30px; color: var(--text-dim)"
+        >
+          Write your question on the card
+        </p>
+        <div class="cards-container">
+          <div
+            class="card question-card"
+            style="position: relative; cursor: default; pointer-events: none"
+          >
+            <div class="card-pattern"></div>
+            <div
+              style="
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+              "
+            >
+              <textarea
+                id="question"
+                placeholder="Write a question that someone will have to answer..."
+                style="
+                  background: transparent;
+                  border: none;
+                  color: white;
+                  font-size: 1.2rem;
+                  text-align: center;
+                  resize: none;
+                  width: 100%;
+                  height: 100%;
+                  font-family: &quot;Poppins&quot;, sans-serif;
+                  font-weight: 600;
+                  pointer-events: auto;
+                  cursor: text;
+                "
+              ></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="text-center" style="margin-top: 30px">
+          <button onclick="addQuestion()">
+            <span>Next →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 4: Stacking Cards -->
+      <div id="screen-stacking" class="game-screen hidden">
+        <div class="shuffling-text">Stacking cards...</div>
+        <div class="cards-container" id="stackingContainer"></div>
+      </div>
+
+      <!-- Screen 5: Shuffling -->
+      <div id="screen-shuffling" class="game-screen hidden">
+        <div class="shuffling-text">Shuffling cards...</div>
+        <div class="cards-container" id="shufflingContainer"></div>
+      </div>
+
+      <!-- Screen 6: Player Selection -->
+      <div id="screen-selection" class="game-screen hidden">
+        <div class="shuffling-text">Selecting a player...</div>
+        <div class="selected-player" id="selectedPlayerName"></div>
+      </div>
+
+      <!-- Screen 7: Card Selection -->
+      <div id="screen-cards" class="game-screen hidden">
+        <div class="selected-player" id="currentPlayerDisplay"></div>
+        <p
+          class="text-center"
+          style="font-size: 1.2rem; margin-bottom: 30px; color: var(--text-dim)"
+        >
+          Choose a card (<span id="cardsRemaining"></span> remaining)
+        </p>
+        <div
+          class="cards-container"
+          id="cardsContainer"
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+          "
+        ></div>
+      </div>
+
+      <!-- Screen 8: Question Answer & Guess -->
+      <div id="screen-answer" class="game-screen hidden">
+        <div class="question-display">
+          <p
+            style="
+              font-size: 0.9rem;
+              color: var(--text-dim);
+              margin-bottom: 10px;
+            "
+          >
+            Your Question:
+          </p>
+          <div class="question-text" id="questionText"></div>
+        </div>
+
+        <div class="input-group">
+          <label for="answer">Your Answer</label>
+          <div class="answer-block">
+            <textarea id="answer" placeholder="Share your truth..."></textarea>
+            <button class="skip-btn" onclick="skipQuestion()">
+              <span>Skip</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="guess-section">
+          <label>Who asked this question?</label>
+          <div class="player-buttons" id="guessButtons"></div>
+        </div>
+
+        <div
+          class="text-center next-turn-wrap hidden"
+          id="nextTurnWrap"
+          style="margin-top: 30px"
+        >
+          <button onclick="nextTurn()">
+            <span>Next Turn →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 9: Result -->
+      <div id="screen-result" class="game-screen hidden">
+        <div id="resultMessage" class="result-message"></div>
+        <div class="question-display">
+          <p
+            style="
+              font-size: 0.9rem;
+              color: var(--text-dim);
+              margin-bottom: 10px;
+            "
+          >
+            Question:
+          </p>
+          <div class="question-text" id="resultQuestion"></div>
+          <p
+            style="
+              font-size: 0.9rem;
+              color: var(--text-dim);
+              margin: 20px 0 10px;
+            "
+          >
+            Answer:
+          </p>
+          <div class="question-text" id="resultAnswer"></div>
+        </div>
+        <div class="text-center">
+          <button onclick="nextTurn()">
+            <span id="nextButtonText">Next Player →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 10: Game Over -->
+      <div id="screen-gameover" class="game-screen hidden">
+        <div style="text-align: center">
+          <h2 style="font-size: 3rem; margin-bottom: 20px; color: var(--text)">
+            Game Over!
+          </h2>
+          <p
+            style="
+              font-size: 1.3rem;
+              margin-bottom: 40px;
+              color: var(--text-dim);
+            "
+          >
+            Thanks for playing Reveal
+          </p>
+          <button onclick="restartGame()">
+            <span>Play Again</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const game = {
+        players: [],
+        questions: [],
+        currentPlayerIndex: 0,
+        currentQuestionIndex: 0,
+        usedQuestions: [],
+        currentTurn: 0,
+      };
+
+      function setPlayerCount() {
+        const count = parseInt(document.getElementById("playerCount").value);
+        if (count < 2 || count > 10 || isNaN(count)) {
+          alert("Please enter a number between 2 and 10");
+          return;
+        }
+        game.playerCount = count;
+        document.getElementById("totalPlayers").textContent = count;
+        showScreen("screen-names");
+      }
+
+      function addPlayer() {
+        const name = document.getElementById("playerName").value.trim();
+        if (!name) {
+          alert("Please enter a name");
+          return;
+        }
+
+        game.players.push(name);
+
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+        chip.textContent = name;
+        document.getElementById("playerList").appendChild(chip);
+
+        document.getElementById("playerName").value = "";
+        game.currentPlayerIndex++;
+
+        if (game.currentPlayerIndex < game.playerCount) {
+          document.getElementById("currentPlayerNum").textContent =
+            game.currentPlayerIndex + 1;
+        } else {
+          game.currentPlayerIndex = 0;
+          document.getElementById("totalQuestions").textContent =
+            game.playerCount;
+          document.getElementById("currentQuestionPlayer").textContent =
+            game.players[0];
+          showScreen("screen-questions");
+        }
+      }
+
+      function addQuestion() {
+        const question = document.getElementById("question").value.trim();
+        if (!question) {
+          alert("Please write a question");
+          return;
+        }
+
+        game.questions.push({
+          text: question,
+          author: game.players[game.currentQuestionIndex],
+        });
+
+        document.getElementById("question").value = "";
+        game.currentQuestionIndex++;
+
+        if (game.currentQuestionIndex < game.playerCount) {
+          document.getElementById("currentQuestionNum").textContent =
+            game.currentQuestionIndex + 1;
+          document.getElementById("currentQuestionPlayer").textContent =
+            game.players[game.currentQuestionIndex];
+        } else {
+          stackCards();
+        }
+      }
+
+      function stackCards() {
+        showScreen("screen-stacking");
+        const container = document.getElementById("stackingContainer");
+        container.innerHTML = "";
+
+        game.questions.forEach((q, index) => {
+          setTimeout(() => {
+            const card = createCard();
+            card.style.transform = `translateY(${-index * 3}px) translateX(${-index * 2}px) rotate(${-index * 2}deg)`;
+            card.classList.add("stacked");
+            container.appendChild(card);
+
+            if (index === game.questions.length - 1) {
+              setTimeout(() => shuffleCards(), 800);
+            }
+          }, index * 200);
+        });
+      }
+
+      function createCard(text = null) {
+        const card = document.createElement("div");
+        card.className = "card card-back";
+        card.innerHTML = `
+                <div class="card-pattern"></div>
+                <div class="card-content">${text || "?"}</div>
+            `;
+        return card;
+      }
+
+      function shuffleCards() {
+        showScreen("screen-shuffling");
+        const container = document.getElementById("shufflingContainer");
+        container.innerHTML = "";
+
+        // Shuffle questions
+        for (let i = game.questions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [game.questions[i], game.questions[j]] = [
+            game.questions[j],
+            game.questions[i],
+          ];
+        }
+
+        // Animate shuffling
+        game.questions.forEach((q, index) => {
+          const card = createCard();
+          card.style.animation = `shuffle${index % 3} 1s ease-in-out infinite`;
+          container.appendChild(card);
+        });
+
+        const style = document.createElement("style");
+        style.textContent = `
+                @keyframes shuffle0 { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(30px) rotate(10deg); } }
+                @keyframes shuffle1 { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-30px) rotate(-10deg); } }
+                @keyframes shuffle2 { 0%, 100% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(-30px) rotate(15deg); } }
+            `;
+        document.head.appendChild(style);
+
+        setTimeout(() => selectRandomPlayer(), 2000);
+      }
+
+      function selectRandomPlayer() {
+        showScreen("screen-selection");
+
+        // Shuffle players array for random selection
+        const shuffledPlayers = [...game.players].sort(
+          () => Math.random() - 0.5,
+        );
+        game.currentPlayer =
+          shuffledPlayers[game.currentTurn % game.players.length];
+
+        document.getElementById("selectedPlayerName").textContent =
+          game.currentPlayer + "'s Turn!";
+
+        setTimeout(() => showCardSelection(), 2000);
+      }
+
+      function showCardSelection() {
+        showScreen("screen-cards");
+        document.getElementById("currentPlayerDisplay").textContent =
+          game.currentPlayer + "'s Turn";
+
+        const container = document.getElementById("cardsContainer");
+        container.innerHTML = "";
+
+        // Get available questions (not yet used)
+        const availableQuestions = game.questions.filter(
+          (q) => !game.usedQuestions.includes(q),
+        );
+        const numCards = availableQuestions.length;
+
+        document.getElementById("cardsRemaining").textContent = numCards;
+
+        // Create cards equal to remaining questions
+        for (let i = 0; i < numCards; i++) {
+          const card = createCard();
+          card.style.position = "relative";
+          card.style.margin = "10px";
+          card.style.flex = "0 0 auto";
+
+          card.onclick = () => selectCard(i);
+          container.appendChild(card);
+        }
+      }
+
+      function selectCard(cardIndex) {
+        // Get available (unused) questions
+        const availableQuestions = game.questions.filter(
+          (q) => !game.usedQuestions.includes(q),
+        );
+
+        if (availableQuestions.length === 0) {
+          alert("No more questions available!");
+          return;
+        }
+
+        // Pick random question from available ones
+        const randomIndex = Math.floor(
+          Math.random() * availableQuestions.length,
+        );
+        game.currentQuestion = availableQuestions[randomIndex];
+        game.usedQuestions.push(game.currentQuestion);
+
+        showAnswerScreen();
+      }
+
+      function showAnswerScreen() {
+        showScreen("screen-answer");
+        document.getElementById("questionText").textContent =
+          game.currentQuestion.text;
+        document.getElementById("answer").value = "";
+        document.getElementById("nextTurnWrap").classList.add("hidden");
+        game.selectedGuess = null;
+
+        const buttonsContainer = document.getElementById("guessButtons");
+        buttonsContainer.innerHTML = "";
+
+        const shuffledPlayers = [...game.players].sort(
+          () => Math.random() - 0.5,
+        );
+
+        shuffledPlayers.forEach((player) => {
+          const btn = document.createElement("button");
+          btn.className = "player-button";
+          btn.innerHTML = `<span>${player}</span>`;
+          btn.onclick = () => selectGuess(btn, player);
+          buttonsContainer.appendChild(btn);
+        });
+      }
+
+      function selectGuess(btn, player) {
+        // Deselect all first
+        document
+          .querySelectorAll(".player-button")
+          .forEach((b) => b.classList.remove("selected"));
+        // Select tapped one
+        btn.classList.add("selected");
+        game.selectedGuess = player;
+        game.currentAnswer =
+          document.getElementById("answer").value.trim() || "";
+        // Show Next Turn button
+        document.getElementById("nextTurnWrap").classList.remove("hidden");
+      }
+
+      function makeGuess() {
+        if (!game.selectedGuess) return;
+        const isCorrect = game.selectedGuess === game.currentQuestion.author;
+        showResult(isCorrect, game.selectedGuess);
+      }
+
+      function skipQuestion() {
+        game.currentAnswer = "Skipped";
+        showResult(null, null);
+      }
+
+      function showResult(isCorrect, guessedPlayer) {
+        showScreen("screen-result");
+
+        const resultMsg = document.getElementById("resultMessage");
+        if (isCorrect === null) {
+          resultMsg.className = "result-message";
+          resultMsg.style.background = "rgba(156, 163, 175, 0.1)";
+          resultMsg.style.border = "2px solid var(--text-dim)";
+          resultMsg.style.color = "var(--text-dim)";
+          resultMsg.textContent = `⏭ Skipped - The question was asked by ${game.currentQuestion.author}`;
+        } else if (isCorrect) {
+          resultMsg.className = "result-message correct";
+          resultMsg.textContent = `✓ Correct! ${guessedPlayer} asked this question!`;
+        } else {
+          resultMsg.className = "result-message incorrect";
+          resultMsg.textContent = `✗ Wrong! It was ${game.currentQuestion.author}, not ${guessedPlayer}`;
+        }
+
+        document.getElementById("resultQuestion").textContent =
+          game.currentQuestion.text;
+        document.getElementById("resultAnswer").textContent =
+          game.currentAnswer;
+
+        game.currentTurn++;
+
+        if (game.currentTurn >= game.players.length) {
+          document.getElementById("nextButtonText").textContent = "Finish Game";
+        }
+      }
+
+      function nextTurn() {
+        // If we're on the answer screen (guess selected but not yet evaluated), evaluate first
+        if (
+          document.getElementById("screen-answer") &&
+          !document.getElementById("screen-answer").classList.contains("hidden")
+        ) {
+          game.currentAnswer =
+            document.getElementById("answer").value.trim() || "";
+          makeGuess();
+          return;
+        }
+        // Otherwise we're on the result screen, continue game
+        if (game.currentTurn >= game.players.length) {
+          showScreen("screen-gameover");
+        } else {
+          selectRandomPlayer();
+        }
+      }
+
+      function showScreen(screenId) {
+        document.querySelectorAll(".game-screen").forEach((screen) => {
+          screen.classList.add("hidden");
+        });
+        document.getElementById(screenId).classList.remove("hidden");
+      }
+
+      function restartGame() {
+        game.players = [];
+        game.questions = [];
+        game.currentPlayerIndex = 0;
+        game.currentQuestionIndex = 0;
+        game.usedQuestions = [];
+        game.currentTurn = 0;
+
+        document.getElementById("playerCount").value = "";
+        document.getElementById("playerList").innerHTML = "";
+
+        showScreen("screen-players");
+      }
+    </script>
+  </body>
+</html>
